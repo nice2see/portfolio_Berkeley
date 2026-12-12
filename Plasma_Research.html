@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Yoonseo Lee compares measured plasma projections, a simulated source and a controlled change in optical gain.">
+<title>Testing plasma signals | Yoonseo Lee</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132f45;--steel:#415a69;--teal:#006d66;--line:#cddadb;--blue:#24567f;--muted:#647988;--pale:#eaf1f2;--paper:white;--serif:Georgia,"Times New Roman",serif}
+body{margin:0;background:#f1f4f4;color:var(--ink);font:16px/1.44 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+article{margin:auto;background:var(--paper);max-width:1080px;padding:21px 46px 18px}
+p,figure,h1,h2,h3,dl,dt,dd{margin:0}
+header,footer,.row,.gain-choice,.axis,.br{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:12px;border-bottom:2px solid var(--ink);font-size:14px;color:var(--steel)}
+header strong{color:var(--ink);font-size:19px;letter-spacing:-.025em}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(34px,4.2vw,48px);margin:16px 0 18px}
+h2{font-size:clamp(25px,2.65vw,32px);margin:4px 0 8px}
+.kicker{display:flex;align-items:center;gap:10px;font-weight:700;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+.kicker i{width:24px;height:2px;background:currentColor}
+.intro{max-width:98%;color:#284456;text-wrap:pretty}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin:17px 0 12px;border-block:1px solid var(--line);padding:14px 0}
+.pair figure:first-child{padding-right:24px}
+.pair figure+figure{padding-left:24px;border-left:1px solid var(--line)}
+figcaption{font-weight:700;font-size:17px;letter-spacing:-.015em;line-height:1.28}
+.subtitle{font-size:14px;color:var(--steel);line-height:1.35;margin:4px 0 9px}
+.controls{display:none}
+.js .controls{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.control-label{font-size:13px;margin-right:5px;color:var(--steel)}
+button{font:inherit;cursor:pointer;padding:5px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:3px;min-width:33px;line-height:1.2;font-size:14px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover{outline:1px solid var(--teal)}
+button:focus-visible,summary:focus-visible{outline:3px solid #b66513;outline-offset:2px}
+.bars{margin-top:11px}
+.br{display:grid;grid-template-columns:92px minmax(60px,1fr) 59px;gap:10px;font-size:14px;line-height:1.35;margin-top:7px}
+.track{display:block;background:#e6edef;position:relative;height:11px;border-radius:1px}
+.fill{background:var(--teal);width:var(--v);height:100%;display:block;border-radius:1px}
+.blue{background:var(--blue)}
+.grey{background:var(--muted)}
+.value{text-align:right;font-weight:700}
+.tiny{font-size:13px;color:var(--steel);line-height:1.33}
+.chart-caption{margin:9px 0 0}
+.map{display:grid;grid-template-columns:minmax(122px,1.23fr) minmax(135px,1fr);align-items:center;gap:9px}
+.map svg{width:100%;height:143px;display:block}
+.key{display:flex;flex-direction:column;gap:9px}
+.key dt{font-size:14px;color:var(--steel);display:flex;align-items:center;gap:7px}
+.key dd{font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.025em;padding-left:17px}
+.dot{width:10px;height:10px;background:var(--blue);border-radius:50%;display:inline-block}
+.dot.square{background:var(--teal);border-radius:0}
+.take{color:var(--ink);text-wrap:pretty}
+.take strong{color:var(--teal)}
+section+section{border-top:1px solid var(--ink);padding-top:17px;margin-top:17px}
+.gain-choice{margin:15px 0 5px}
+.gain-choice b{font-size:14px}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;margin:0 0 12px}
+td,th{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;font-weight:normal}
+thead th{font-size:13px;color:var(--steel);padding-top:2px}
+th:first-child{width:26%}
+td,thead th+th{padding-left:20px}
+td:last-child,thead th:last-child{padding-left:20px}
+.alarms{display:flex;align-items:center;gap:10px}
+.alarms .track{flex:1}
+.alarms strong{font-size:16px;min-width:31px;text-align:right}
+.footnote{margin:16px 0 0;font-size:13px;color:var(--steel)}
+summary{cursor:pointer;font-weight:600;color:var(--teal);width:fit-content}
+details p{margin-top:6px;max-width:91ch}
+footer{border-top:1px solid var(--line);margin-top:15px;padding-top:11px;font-size:12px;color:var(--steel)}
+.print-note{display:none}
+@media screen and (max-width:900px){
+ article{padding:20px 26px}
+ .pair figure:first-child{padding-right:16px}
+ .pair figure+figure{padding-left:16px}
+ .map{grid-template-columns:1fr 124px}
+ .key dt,.control-label{font-size:12px}
+ .br{grid-template-columns:82px minmax(54px,1fr) 57px;gap:6px}
+}
+@media screen and (max-width:735px){
+ body{font-size:15px}
+ article{padding:17px 19px}
+ header{display:block;font-size:12px}header strong{display:block;font-size:18px}
+ h1{font-size:34px;line-height:1.04;margin:18px 0 21px}
+ h2{font-size:25px;line-height:1.12;margin:7px 0 9px}
+ .kicker{font-size:10.5px;letter-spacing:.085em;gap:7px}
+ .pair{display:block;margin-top:14px;padding-top:14px}
+ .pair figure:first-child{padding:0 0 15px}
+ .pair figure+figure{padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}
+ .map{grid-template-columns:1fr minmax(110px,42%)}
+ .map svg{height:auto;max-height:155px}
+ .key dd{font-size:17px}
+ .key dt,.tiny{font-size:12.5px}
+ button{padding:8px 9px}
+ .control-label{font-size:12px}
+ .gain-choice{align-items:flex-start;flex-direction:column;gap:7px}
+ .gain-choice .controls{padding-bottom:5px}
+ th:first-child{width:35%}
+ td,thead th+th,td:last-child,thead th:last-child{padding-left:10px}
+ th,thead th{font-size:12.5px;line-height:1.3}
+ .alarms{gap:3px}.alarms strong{font-size:14px;min-width:25px}.track{height:9px}
+ footer{font-size:11.5px}
+}
+@page{size:Letter;margin:0}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:white;font-size:11pt;line-height:1.38}
+ article{width:8.5in;padding:.5in .63in .4in}
+ header{font-size:9.6pt;padding-bottom:10px}header strong{font-size:14pt}
+ h1{font-size:29pt;margin-top:13px;margin-bottom:17px}
+ .kicker{font-size:8.4pt}h2{font-size:19.5pt;margin:6px 0 9px}
+ .intro{max-width:100%}
+ .js .controls,.controls,.footnote{display:none}
+ .pair{padding:12px 0;margin:12px 0 12px}
+ .pair figure:first-child{padding-right:17px}.pair figure+figure{padding-left:17px}
+ figcaption{font-size:11.7pt}.subtitle{font-size:9.5pt}
+ .br{grid-template-columns:75px 1fr 52px;font-size:9.6pt;gap:7px;margin-top:13px}
+ .tiny{font-size:8.9pt}.chart-caption{margin-top:13px}
+ .map{grid-template-columns:1fr 113px}.map svg{height:130px}
+ .key dt{font-size:9.25pt}.key dd{font-size:12pt}.key{gap:11px}
+ section+section{padding-top:15px;margin-top:16px}
+ .gain-choice{margin:16px 0 5px}.gain-choice b,th{font-size:10pt}thead th{font-size:9.35pt}
+ .alarms strong{font-size:11pt}td,th{padding-block:8px}
+ table{margin-bottom:14px}
+ .print-note{display:block;margin-top:14px;font-size:9pt;color:var(--steel)}
+ footer{font-size:8.6pt;padding-top:10px;margin-top:14px}
+}
+</style>
+</head>
+<body>
+<article>
+ <header><strong>Yoonseo Lee</strong><span>BEng (Hons) Chemical Engineering, University of Manchester</span></header>
+ <main>
+ <h1>How I test a plasma signal</h1>
+ <section aria-labelledby="s1">
+ <div class="kicker">01 <i></i> Seoul National University</div>
+ <h2 id="s1">Which reconstruction should I use?</h2>
+ <p class="intro">I used the lab’s tomography framework to test three models on one argon discharge. I withheld 78 of 312 sightlines at a time, one viewing direction per test.</p>
+ <div class="pair">
+  <figure>
+   <figcaption>Predicting a missing view</figcaption>
+   <p class="subtitle">Measured argon emission at 750.38 nm<br>Relative projection error on a 0–30% scale</p>
+   <div class="controls" role="group" aria-label="Held-out direction" id="views">
+    <span class="control-label">Direction</span>
+    <button type="button" aria-pressed="true">Mean</button><button type="button" aria-pressed="false">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">3</button><button type="button" aria-pressed="false">4</button>
+   </div>
+   <div class="bars" id="results" aria-live="polite" aria-atomic="true">
+    <div class="br"><span>Radial CT</span><span class="track"><span class="fill" style="--v:27.4667%"></span></span><span class="value">8.24%</span></div>
+    <div class="br"><span>Angle mean</span><span class="track"><span class="fill grey" style="--v:28.7333%"></span></span><span class="value">8.62%</span></div>
+    <div class="br"><span>Full 2D CT</span><span class="track"><span class="fill blue" style="--v:72.7333%"></span></span><span class="value">21.82%</span></div>
+    <p class="tiny chart-caption" id="result-note">Mean across all four directions. Lower is better.</p>
+   </div>
+  </figure>
+  <figure>
+   <figcaption>Locating a displaced source</figcaption>
+   <p class="subtitle">Separate simulation with no added noise<br>Distance from the true source, lower is better</p>
+   <div class="map">
+    <svg viewBox="0 0 174 138" role="img" aria-labelledby="map-title map-desc" xmlns="http://www.w3.org/2000/svg">
+     <title id="map-title">Reconstructed source centres in millimetres</title>
+     <desc id="map-desc">The source is at 60, 45. Full two-dimensional tomography gives 54.2, 38.9. Radial tomography places the source at the origin. The axes have the same scale.</desc>
+     <path d="M22 23H160M22 55H160M22 87H160M54 119V13M86 119V13M118 119V13M150 119V13" fill="none" stroke="#dbe5e7" stroke-width=".8"/>
+     <path d="M22 13V119H160" fill="none" stroke="#869ba8" stroke-width="1"/>
+     <path d="M22 119L118 47" stroke="#006d66" stroke-width="1.5" stroke-dasharray="3 3"/>
+     <path d="M108.72 56.76L118 47" stroke="#24567f" stroke-width="1.7"/>
+     <rect x="17.5" y="114.5" width="9" height="9" fill="#006d66"/>
+     <circle cx="108.72" cy="56.76" r="5" stroke="white" stroke-width="1" fill="#24567f"/>
+     <g fill="#405a69" font-size="10.5" text-anchor="middle" font-family="Arial,sans-serif">
+      <text x="22" y="133">0</text><text x="54" y="133">20</text><text x="86" y="133">40</text><text x="118" y="133">60</text><text x="150" y="133">80</text>
+      <text x="9" y="90">20</text><text x="9" y="58">40</text><text x="9" y="26">60</text>
+     </g>
+     <path d="M113 47h10M118 42v10" stroke="#9e4c1a" stroke-width="2.5"/>
+     <text x="118" y="36" font-size="11.5" fill="#803e16" text-anchor="middle" font-family="Arial,sans-serif">True source</text>
+    </svg>
+    <div class="key"><dl class="key" style="margin:0">
+     <div><dt><span class="dot square"></span>Radial CT</dt><dd>75.00 mm</dd></div>
+     <div><dt><span class="dot"></span>Full 2D CT</dt><dd>8.45 mm</dd></div>
+     </dl><div class="tiny">Position in mm from the chamber centre</div>
+    </div>
+   </div>
+  </figure>
+ </div>
+ <p class="take"><strong>Radial CT predicted the missing views best on average.</strong> I would use full 2D CT to locate a displaced source. The radial model always places the centroid at the origin.</p>
+ </section>
+ <section aria-labelledby="s2">
+ <div class="kicker">02 <i></i> PlasmaSense independent project</div>
+ <h2 id="s2">Can brighter optics trigger a false alarm?</h2>
+ <p class="intro">I built a classifier using ratios of eight emission lines and tested it against a PCA detector. I varied the optical gain on the same 300 normal synthetic argon cases with 1% independent channel noise.</p>
+ <div class="gain-choice">
+  <b>False alarms per 300 normal cases</b>
+  <div class="controls" id="gain" role="group" aria-label="Change in optical gain">
+   <span class="control-label">Optical gain</span>
+   <button type="button" aria-pressed="false">−10%</button><button type="button" aria-pressed="true">+10%</button>
+  </div>
+ </div>
+ <table aria-live="polite" aria-label="False alarm counts before and after changing optical gain">
+  <thead><tr><th scope="col">Detector</th><th scope="col">Baseline</th><th scope="col" id="gain-title">Gain +10%</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">Noise-aware PCA</th><td><div class="alarms"><span class="track"><span class="fill blue" style="--v:1%"></span></span><strong>3</strong></div></td><td><div class="alarms"><span class="track"><span id="pca" class="fill blue" style="--v:98%"></span></span><strong id="pca-n">294</strong></div></td></tr>
+   <tr><th scope="row">Line-ratio classifier</th><td><div class="alarms"><span class="track"><span class="fill" style="--v:4%"></span></span><strong>12</strong></div></td><td><div class="alarms"><span class="track"><span class="fill" style="--v:4%"></span></span><strong>12</strong></div></td></tr>
+  </tbody>
+ </table>
+ <p class="take"><strong>I would monitor both brightness and line ratios.</strong> Ratios cancel a common gain change, but my classifier detected only 4.33% of mild, uniform density shifts at baseline gain. If only brightness changed, I would check the optics before adjusting the process.</p>
+ </section>
+ </main>
+ <details class="footnote">
+  <summary>Methods and scope</summary>
+  <p><b>Measured test.</b> I used one pure-argon discharge at 30 mTorr and 200 W. Each fit and its tuning used three viewing directions. The angle mean is a reference prediction that averages measurements at matched angles. The bars share a 0–30% scale. CT stands for computed tomography.</p>
+  <p><b>Source test.</b> The simulated source was at (60, 45) mm. The plotted centroids are rounded. The two-dimensional reconstruction placed it at (54.2, 38.9) mm and the radial model at (0, 0) mm. The distance errors describe this one simulated case.</p>
+  <p><b>Optical gain.</b> I applied the same multiplier to every channel and wavelength. The comparison uses a line-ratio logistic classifier and a noise-aware principal component analysis (PCA) detector. The density result comes from a separate set of shifted cases. These tests evaluate synthetic data.</p>
+ </details>
+ <p class="print-note">The measured test used pure argon at 30 mTorr and 200 W. CT denotes computed tomography and PCA denotes principal component analysis.</p>
+ <footer>Analysis by Yoonseo Lee. Visualisation prepared with AI assistance.</footer>
+</article>
+<script>
+document.documentElement.classList.add('js');
+const errors=[[8.24,8.62,21.82],[11.58,11.61,25.67],[5.13,4.43,14.69],[1.85,4.16,20.10],[14.41,14.26,26.81]];
+const byID=id=>document.getElementById(id);
+function update(group,index){
+ const controls=byID(group).querySelectorAll('button');
+ controls.forEach((b,i)=>b.setAttribute('aria-pressed',i===index?'true':'false'));
+ if(group==='views'){
+  byID('results').querySelectorAll('.br').forEach((line,j)=>{
+   const val=errors[index][j];
+   line.querySelector('.fill').style.setProperty('--v',(val/30*100)+'%');
+   line.querySelector('.value').textContent=val.toFixed(2)+'%';
+  });
+  byID('result-note').textContent=index===0?'Mean across all four directions. Lower is better.':'Direction '+index+' held out. '+([2,4].includes(index)?'The angle mean':'Radial CT')+' had the lowest error.';
+ }else{
+  byID('pca').style.setProperty('--v',index?'98%':'100%');
+  byID('pca-n').textContent=index?'294':'300';
+  byID('gain-title').textContent=index?'Gain +10%':'Gain −10%';
+ }
+}
+['views','gain'].forEach(id=>byID(id).querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>update(id,i))));
+const current=id=>[...byID(id).querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-pressed')==='true');
+let state;
+window.addEventListener('beforeprint',()=>{state=[current('views'),current('gain')];update('views',0);update('gain',1)});
+window.addEventListener('afterprint',()=>{if(state){update('views',state[0]);update('gain',state[1]);state=null}});
+</script>
+</body>
+</html>
